@@ -7,9 +7,7 @@ const Agreement_1 = require("@civ-clone/core-agreement/Agreement");
 const letsThrough = (game, host, guest) => game
     .extension(Agreement_1.agreements)
     .getByPlayers(host, guest)
-    .some((agreement) => agreement
-    .running(host)
-    .some((term) => term instanceof RightOfPassageTerm_1.default));
+    .some((agreement) => agreement.running(host).some((term) => term instanceof RightOfPassageTerm_1.default));
 exports.letsThrough = letsThrough;
 exports.default = exports.letsThrough;
 //# sourceMappingURL=letsThrough.js.map

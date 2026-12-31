@@ -3,6 +3,7 @@ import Effect from '@civ-clone/core-rule/Effect';
 import Game from '@civ-clone/core-game/Game';
 import Player from '@civ-clone/core-player/Player';
 import RightOfPassageTerm from '../RightOfPassageTerm';
+import Term from '@civ-clone/core-deal/Term';
 import TermInRules from '@civ-clone/core-deal/Rules/TermInRules';
 import Tile from '@civ-clone/core-world/Tile';
 import TurnStart from '@civ-clone/core-player/Rules/TurnStart';
@@ -52,6 +53,40 @@ describe('RightOfPassageTerm', (): void => {
 
     expect(may(guest, host)).equal(true);
     expect(may(host, guest)).equal(false);
+  });
+
+  it('is given one each by two who let each other through', async (): Promise<void> => {
+    const { game, guest, host, may } = setUp();
+
+    await carryOut(
+      new Deal(
+        host,
+        guest,
+        new RightOfPassageTerm(host, guest),
+        new RightOfPassageTerm(guest, host)
+      ),
+      game.rules
+    );
+
+    expect([may(guest, host), may(host, guest)]).eql([true, true]);
+  });
+
+  it('is not given by anything else that runs', async (): Promise<void> => {
+    class LoanTerm extends Term {
+      runs(): boolean {
+        return true;
+      }
+    }
+
+    const { game, guest, host, may } = setUp();
+
+    await carryOut(
+      new Deal(host, guest, new LoanTerm(host, guest)),
+      game.rules
+    );
+
+    expect(game.extension(agreements).entries()).length(1);
+    expect(may(guest, host)).equal(false);
   });
 
   it('runs out', async (): Promise<void> => {
